@@ -1,6 +1,6 @@
 ---
 title: Tenable Nessus
-last_reviewed_on: 2026-11-26
+last_reviewed_on: 2026-12-01
 review_in: 12 months
 weight: 200
 ---
@@ -234,6 +234,15 @@ Tenable Security Center also sits behind App Proxy, that uses a wildcard cert. I
 ### Updating the SSL Certificate
 
 If the Tenables Security Center cert "tenable-sc.platform.hmcts.net" has expired, a new one can be accessed from the key vault acmehmctssocXXXX. It should be valid, as it is automatically refreshed by the Function App acmehmctssocXXXX.
+
+For CNP production, use the following references:
+
+| Item | Name |
+| --- | --- |
+| Key Vault | `acmehmctssocprod` |
+| Certificate entry and backing secret | `tenable-sc-platform-hmcts-net` |
+
+The Function App renews the certificate in Key Vault automatically, but the renewed certificate still needs to be installed on the Security Center VM.
 
 (Link to Cert Generation)[https://hmcts.github.io/ops-runbooks/Certificates/letsencrypt.html]
 

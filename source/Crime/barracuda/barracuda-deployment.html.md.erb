@@ -1,6 +1,6 @@
 ---
 title: Barracuda Web Application Firewall Deployments
-last_reviewed_on: 2026-12-03
+last_reviewed_on: 2026-12-04
 review_in: 12 months
 weight: 20
 ---
@@ -31,7 +31,7 @@ If you want to connect to the old WAF, you can find the password in HashiCorp Va
 
 For every JSON configuration export, set Allow Private Key Export to false before exporting unless an explicit need for otherwise. Do not commit any export that contains private keys, and remove after using.
 
-Get a backup of the current configuration by exporting it from the old WAF. If it is a newer firmware version, you can export the JSON configuration. If it is an older version, you will need to do a manual backup. For manual backup instructions, see [Barracuda WAF - Configuration options](https://hmcts.atlassian.net/wiki/spaces/EI/pages/279161650/Barracuda+WAF+-+Configuration+options+and+WAF+BACKUP).
+Get a backup of the current configuration by exporting it from the old WAF. If it is a newer firmware version, you can export the JSON configuration. If it is an older version, you will need to do a manual backup. For manual backup instructions, see [Barracuda WAF - Configuration options](https://hmcts.atlassian.net/wiki/spaces/EI/pages/279161650/Barracuda+WAF+-+Configuration+options+and+WAF+BACKUP). To restore from the scheduled daily backups instead, see [Backups](barracuda-backups.html).
 
 Once you have the backup, import it into the new WAF. This will ensure that all your existing rules and settings are preserved. If your new WAF supports importing the JSON configuration, you can export the JSON configuration and save it in an Azure Key Vault. For importing, a full manual export and import process is recommended as mentioned here: [Export & Import](https://hmcts.atlassian.net/wiki/spaces/EI/pages/279161650/Barracuda+WAF+-+Configuration+options+and+WAF+BACKUP).
 
@@ -43,7 +43,7 @@ Finally, set up High Availability (HA) for the WAF under the Advanced tab. This 
 
 ### Initial Configuration and Licensing
 
-When you open the UI for the first time after deploying the VMs, it will ask you for the token. You can use the existing licence token from the [Barracuda WAF Discovery - Licence information](https://hmcts.atlassian.net/wiki/spaces/EI/pages/279161029/Barracuda+WAF+Discovery#Licence-information) page or get a trial licence token (ask Babu for trial licence tokens).
+When you open the UI for the first time after deploying the VMs, it will ask you for the token. Each VM has its own BYOL licence token, stored in the environment's Key Vault as `<VM name>--byol-licence-token` (for example `PRDDMZBWAF001--byol-licence-token` in `KV-PRD-CCM-01`). IdAM WAFs use the IdAM vault (`KV-PRD-IDM1-01`, `KV-NFT-IDM1-01`). For a trial licence token, ask Babu.
 
 **Important:** Make sure the backup is restored on both of the VMs and then paired; otherwise one is going to overwrite the other one.
 

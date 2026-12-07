@@ -34,6 +34,7 @@ bcdr
 bdf
 bngf
 bulkscan
+byol
 cabcdefg
 CAHOSTVERIFY
 cainjector
@@ -47,7 +48,7 @@ cdns
 certmanager
 Chirag
 CJSC
-cjse
+CJSE
 cjsesubmitcaseapi
 clusterrole
 clusterrolebinding
@@ -171,7 +172,6 @@ MPDIMZIPROXY
 MPDIMZOPROXY
 MPDIMZPSNP
 MPDIMZXHBT
-mtls
 myapi
 mynodepool
 myregistry
@@ -211,6 +211,7 @@ poolname
 postgress
 prd
 PRDATL
+PRDDMZBWAF
 preexec
 prepatch
 privatednszonename
@@ -295,6 +296,7 @@ virtualwan
 VNETs
 vvv
 wafcc
+WAFs
 wildfly
 wrkagentpool
 XHBIT

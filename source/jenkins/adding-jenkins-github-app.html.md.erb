@@ -9,6 +9,28 @@ weight: 41
 
 Use this procedure when adding a new Jenkins GitHub App credential to CFT or SDS Jenkins.
 
+## Contents
+
+- [Prerequisites](#prerequisites)
+- [Sign in to the HMCTS account](#sign-in-to-the-hmcts-account)
+- [Create the GitHub App](#create-the-github-app)
+- [Generate and convert the private key](#generate-and-convert-the-private-key)
+- [Store credentials in Azure Key Vault](#store-credentials-in-azure-key-vault)
+- [Configure Jenkins](#configure-jenkins)
+- [Verify the credential](#verify-the-credential)
+- [Use the credential](#use-the-credential)
+
+## Prerequisites
+
+- Microsoft Authenticator app.
+- Access to the relevant CFT or SDS Azure Key Vault.
+- Access to Key Vault where PlatOps account sign-in details live.
+- Azure CLI with permission to read and write secrets in the relevant Key Vault.
+- Permission to create GitHub Apps and add GitHub App private keys under the HMCTS organisation.
+- Jenkins Credential/Create and Job/Configure permissions for the target Jenkins instance.
+- Access to `cnp-jenkins-library` and the CFT or SDS Flux configuration repository.
+- OpenSSL shell program for converting GitHub's PKCS#1 private key to PKCS#8.
+
 ## Sign in to the HMCTS account
 
 Sign in to GitHub using the central [HMCTS Platform Operations account](../github/github-pats.html#which-account-are-pats-created-under).
@@ -155,7 +177,7 @@ Example:
 
 ```yaml
 - gitHubApp:
-    appID: ""${hmcts-jenkins-my-new-app-appid}""
+    appID: "${hmcts-jenkins-my-new-app-appid}"
     description: "GitHub APP - My New Jenkins App"
     id: "hmcts-jenkins-my-new-app"
     owner: "HMCTS"
@@ -215,7 +237,7 @@ withCredentials([
     passwordVariable: 'BEARER_TOKEN'
   )
 ]) {
-  sh 'git fetch'
+  sh '<some command to use the credential>'
 }
 ```
 

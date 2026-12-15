@@ -47,6 +47,7 @@ jobs:
             cspell:cpp/src/compiler-clang-attributes.txt
             cspell:elixir/dict/elixir.txt
             cspell:django/dict/django.txt
+            cspell:shell/dict/shell-all-words.txt
   build:
     runs-on: ubuntu-latest
     name: 'Build and Test'

@@ -93,7 +93,6 @@ emoji
 Enda
 Ente
 ENVCCM
-esac
 exiss
 Eyetan
 failedjobshistorylimit
@@ -280,8 +279,6 @@ themisgatewayapi
 thw
 timeframe
 tns
-topk
-topk8
 toset
 totp
 TTLs

@@ -93,7 +93,6 @@ emoji
 Enda
 Ente
 ENVCCM
-esac
 exiss
 Eyetan
 failedjobshistorylimit

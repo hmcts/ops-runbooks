@@ -7,6 +7,8 @@ weight: 40
 
 # <%= current_page.data.title %>
 
+For the process to create and configure a new Jenkins GitHub App, see [Adding a Jenkins GitHub App](adding-jenkins-github-app.html).
+
 Jenkins uses GitHub App credentials to scan HMCTS repositories, retrieve seed-job configuration, and load shared libraries. Credentials are managed in [CNP Flux](https://github.com/hmcts/cnp-flux-config/blob/master/apps/jenkins/jenkins/jenkins.yaml). Do not include private keys or token values in this runbook.
 
 ## Instances
@@ -23,8 +25,20 @@ The shared Jenkins configuration is included by both CFT instances:
 | `hmcts-jenkins-a-to-c` | Authenticates the A-C HMCTS organization-folder scans, including the nightly folder. | CFT PTL and CFT Sandbox |
 | `hmcts-jenkins-d-to-i` | Authenticates the D-I HMCTS organization-folder scans, including the nightly folder. | CFT PTL and CFT Sandbox |
 | `hmcts-jenkins-j-to-z` | Authenticates the J-Z HMCTS organization-folder scans, including the nightly folder. | CFT PTL and CFT Sandbox |
+| `hmcts-jenkins-a-to-c-2` | Secondary app in the A-C credential pool for library API and Git credential distribution. | CFT PTL and CFT Sandbox |
+| `hmcts-jenkins-a-to-c-3` | Tertiary app in the A-C credential pool for library API and Git credential distribution. | CFT PTL and CFT Sandbox |
+| `hmcts-jenkins-d-to-i-2` | Secondary app in the D-I credential pool for library API and Git credential distribution. | CFT PTL and CFT Sandbox |
+| `hmcts-jenkins-d-to-i-3` | Tertiary app in the D-I credential pool for library API and Git credential distribution. | CFT PTL and CFT Sandbox |
+| `hmcts-jenkins-j-to-z-2` | Secondary app in the J-Z credential pool for library API and Git credential distribution. | CFT PTL and CFT Sandbox |
+| `hmcts-jenkins-j-to-z-3` | Tertiary app in the J-Z credential pool for library API and Git credential distribution. | CFT PTL and CFT Sandbox |
+| `hmcts-jenkins-sds` | SDS organization-folder, shared-library, seed-job credential, library API and Git credential distribution. | SDS PTL and SDS Sandbox |
+| `hmcts-jenkins-sds-2` | Secondary app in the SDS credential pool for library API and Git credential distribution. | SDS PTL and SDS Sandbox |
+| `hmcts-jenkins-sds-3` | Tertiary app in the SDS credential pool for library API and Git credential distribution. | SDS PTL and SDS Sandbox |
+| `hmcts-jenkins-allowed-branches` | Reads the Jenkins allowed-library-branches configuration. | CFT and SDS instances |
+| `hmcts-jenkins-tag-verification` | Reads GitHub tags during library tag verification. | CFT and SDS instances |
+| `hmcts-jenkins-ssh-tf-fallback` | SSH-to-HTTPS fallback credential used to download Terraform modules. | CFT and SDS instances |
 | `hmcts-jenkins-cnp` | Checks out the Jenkins seed-job configuration and retrieves the `Infrastructure`, `Pipeline`, and `Tagged` shared libraries from `cnp-jenkins-library`. | CFT PTL and CFT Sandbox |
-| `hmcts-jenkins-cft` | Authenticates the sandbox-only `Pipeline_Test` organization scan for configured CNP Plum, Rhubarb, and Jenkins-library repositories. | CFT Sandbox |
+| `hmcts-jenkins-cft` | No consumer is identified in the current Jenkins configuration or organization DSL. Confirm its purpose with the Jenkins or GitHub App owner. | Credential is provisioned, but no consumer is found in the configuration |
 | `hmcts-jenkins-rpe` | No consumer is identified in the current Jenkins configuration or organization DSL. Confirm its purpose with the Jenkins or GitHub App owner. | Credential is provisioned, but no consumer is found in the configuration |
 
 The organization-folder scans use GitHub to discover eligible repositories, branches, and pull requests. Repositories are filtered using the approved-repository list and configured topic or name filters.

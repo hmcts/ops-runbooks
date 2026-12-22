@@ -340,6 +340,7 @@ jattach
 javascripts
 javatester
 jayne
+jbox
 JBOX
 JCas
 jcmd

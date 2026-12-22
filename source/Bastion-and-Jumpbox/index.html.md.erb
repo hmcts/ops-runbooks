@@ -1,0 +1,121 @@
+---
+title: Bastion and Jumpbox
+last_reviewed_on: 2026-12-22
+review_in: 6 months
+weight: 128
+---
+
+# <%= current_page.data.title %>
+
+This page describes how to connect to the HMCTS Platform Operations Azure bastion servers for Linux and Jumpbox servers for Windows, which are the entry point for SSH and RDP access to VMs in the CNP/CFT estates.
+
+For the Crime (CPP) bastions, see [Azure Bastion Access for Crime Services](../Crime/Bastion/index.html).
+
+## Prerequisites
+
+- [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) installed, with the `ssh` extension (`az extension add --name ssh`).
+- Connected to the [HMCTS VPN](https://portal.platform.hmcts.net/).
+- HMCTS.NET account to access the Windows Bastions.
+- Windows app to RDP to Windows Jumpboxes.
+- The relevant bastion access package activated in [My Access](https://myaccess.microsoft.com/):
+
+  | Environment | Access package |
+  | --- | --- |
+  | Production | `Production Bastion Server Access` |
+  | Non-production | `Non-Production Bastion Server Access` |
+
+  Requests are auto-approved and time-limited. Request access again when it expires.
+
+## Linux Bastion servers
+
+| Bastion | Used for |
+| --- | --- |
+| `bastion-prod` | Production environments |
+| `bastion-nonprod` | Non-production environments |
+| `bastion-sbox` | Sandbox environment |
+| `bastion-secops-prod` | SecOps production (see [Splunk Server Access](../Security/server-access.html)) |
+| `bastion-secops-sbox` | SecOps sandbox (see [Splunk Server Access](../Security/server-access.html)) |
+
+## Connecting to a Linux Bastion
+
+Non-production:
+
+```
+az ssh config --ip \*.platform.hmcts.net --file ~/.ssh/config
+ssh bastion-nonprod.platform.hmcts.net
+```
+
+Production:
+
+```
+az ssh config --ip \*.platform.hmcts.net --file ~/.ssh/config
+ssh bastion-prod.platform.hmcts.net
+```
+
+## Verification
+
+After connecting you should land on a shell on the bastion, authenticated with your Microsoft Entra ID account.
+From there, SSH on to the target VM as described in the runbook for that service.
+
+From Bastion you can ssh using the ssh keys from key vault - for example:
+
+```
+ssh -i <SSH_KEY> <VM_USERNAME>@<PRIVATE_IP_OF_TARGET_VM>
+```
+
+You can also ssh with your AD account if you have an hmcts.net account - for example:
+
+```
+ssh <HMCTS_NET_ACCOUNT_NAME>@hmcts.net@<PRIVATE_IP_OF_TARGET_VM>
+```
+
+## Windows Jumpbox servers
+
+| Jumpboxes | Used for |
+| --- | --- |
+| `jbox01-prod` | Production environments |
+| `jbox02-nonprod` | Non-production environments |
+
+## Connecting to a Windows Jumpbox
+
+Non-production:
+
+Configure Windows App for RDP so PC Name is the IP address of the non-prod jumpbox and credentials is your hmcts.net account.
+
+```
+az ssh config --ip \*.platform.hmcts.net --file ~/.ssh/config
+ssh -L3389:<PRIVATE_IP_OF_JUMPBOX>:3389 bastion-nonprod.platform.hmcts.net
+```
+
+Connect via the Windows App RDP session for non-production.
+
+Production:
+
+Configure Windows App for RDP so PC Name called localhost and credentials is your hmcts.net account.
+
+```
+az ssh config --ip \*.platform.hmcts.net --file ~/.ssh/config
+ssh -L3389:<PRIVATE_IP_OF_JUMPBOX>:3389 bastion-prod.platform.hmcts.net
+```
+
+Connect via the Windows App RDP session for production.
+
+## Verification
+
+After connecting you should connect to the jumpbox, authenticated with your Microsoft Entra ID account.
+From there, RDP on to the target VM as described in the runbook for that service using the private IP address of the target VM and your hmcts.net credentials.
+
+## Troubleshooting
+
+- **No access / authentication errors:** check the access package is active in My Access, then run `az logout` and `az login` again.
+- **Connection times out:** confirm you are connected to the HMCTS VPN.
+- **"Too many authentication failures" or "Permission denied (publickey)" (SSH config method):** delete the entry created by `az ssh config` from your SSH config, run the command again and retry.
+- **"REMOTE HOST IDENTIFICATION HAS CHANGED" (SSH config method):** the bastion has probably been redeployed or has a new IP. Remove the offending line from `~/.ssh/known_hosts` and retry.
+- Make sure you are logging into the correct VM for the same environment of the Bastion (non production or production) you have logged into.
+
+## Related runbooks
+
+- [On Call](../oncall/index.html) - access needed when on-call, including the IDAM jump box.
+- [Splunk Server Access](../Security/server-access.html) - SecOps bastions.
+- [Connecting to flexible server](../database/connecting-to-flexible-server.html) - database access.
+- [Azure Bastion Access for Crime Services](../Crime/Bastion/index.html) - Crime bastions.

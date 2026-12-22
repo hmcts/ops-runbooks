@@ -60,16 +60,16 @@ From there, SSH on to the target VM as described in the runbook for that service
 From Bastion you can ssh using the ssh keys from key vault - for example:
 
 ```
-ssh -i %ssh key% %VM user name - such as v1admin%@%private ip address of the target VM%
+ssh -i <SSH_KEY> <VM_USERNAME>@<PRIVATE_IP_OF_TARGET_VM>
 ```
 
 You can also ssh with your AD account if you have an hmcts.net account - for example:
 
 ```
-ssh %your HMCTS.NET AD account name%@hmcts.net @%private ip address of the target VM%
+ssh <HMCTS_NET_ACCOUNT_NAME>@hmcts.net@<PRIVATE_IP_OF_TARGET_VM>
 ```
 
-## Windows Jumpox servers
+## Windows Jumpbox servers
 
 | Jumpboxes | Used for |
 | --- | --- |
@@ -84,7 +84,7 @@ Configure Windows App for RDP so PC Name is the IP address of the non-prod jumpb
 
 ```
 az ssh config --ip \*.platform.hmcts.net --file ~/.ssh/config
-ssh -L3389:%private IP of jumpbox%:3389 bastion-nonprod.platform.hmcts.net
+ssh -L3389:<PRIVATE_IP_OF_JUMPBOX>:3389 bastion-nonprod.platform.hmcts.net
 ```
 
 Connect via the Windows App RDP session for non-production.
@@ -95,10 +95,10 @@ Configure Windows App for RDP so PC Name called localhost and credentials is you
 
 ```
 az ssh config --ip \*.platform.hmcts.net --file ~/.ssh/config
-ssh -L3389:%private IP of jumpbox%:3389 bastion-asxzasprod.platform.hmcts.net
+ssh -L3389:<PRIVATE_IP_OF_JUMPBOX>:3389 bastion-prod.platform.hmcts.net
 ```
 
-Connect via the Windows App RDP session for non-production.
+Connect via the Windows App RDP session for production.
 
 ## Verification
 

@@ -1,12 +1,27 @@
 ---
 title: On Call
-last_reviewed_on: 2025-06-27
+last_reviewed_on: 2026-12-22
 review_in: 12 months
 weight: 130
 ---
+
 # <%= current_page.data.title %>
 
-This folder describes access requirements and how to do common tasks when a person is on-call.
+This folder gives an overview of the CNP on-call process and describes access requirements and how to do common tasks when a person is on-call.
+
+## Overview of On Call
+
+PlatOps on call is covered by primary and secondary squad members from both the BAU and delivery squad members on a weekly rota that cover for the week from Monday - Friday 18:00 - 08:00 and Friday 18:00 to Monday 08:00 and public holidays.  Cover is also required up until 18:00 to make sure there is availability, support and Halo tickets are monitored to prevent SLA failures.  This means you can start at 10:00 - 18:00 or take a longer lunch break.
+
+Before going on-call it is recommended that you have some experience working on the project and have all the required access.
+
+The on-call rota is provided from this slack channel - #dtspo-on-call.
+
+Link to HALO OOH calendar or rota (https://hmcts.haloitsm.com/shifts) - DTS Platform Operations Team
+
+Support requires OOH P1 incidents and on some occassions to resolve release issues that requires PlatOps involvement.
+
+The primary OOH engineer will respond to the service impacting incident (by acknowledging the ticket in Halo) within 15 minutes of receiving a notification from the MIM. In the event the primary OOH engineer does not respond to the service impacting within 15 minutes then the secondary engineer will be contacted, and finally the Service Delivery Manager, if the secondary does not acknowledge.  The on-call engineer will be required to join a call, investitage, restart the service relating to the incident or shutter the service (https://hmcts.github.io/cloud-native-platform/path-to-live/shutter.html); following approval from MIM.
 
 It is required that you go through this document before going on-call, and verify you have access to all components. 
 
@@ -20,7 +35,7 @@ You can add yourself via the [devops-azure-aad GitHub repo](https://github.com/h
 
 ## Connecting to services
 
-Before you go on call you need to make sure you have access to each service
+Before you go on call you need to make sure you have access to each service.
 
 For general information on connecting to the bastion servers, see [Bastion and Jumpbox](../Bastion-and-Jumpbox/index.html).
 
@@ -38,6 +53,7 @@ kubectl get pods -n admin
 # after your login verify you can restart a pod, e.g. fluxcloud (admin notifying service, downtime doesn't matter)
 kubectl delete pod -n admin -l app=fluxcloud
 ```
+
 The default configuration for an application is two pods on each cluster, but teams may have more.
 
 
@@ -45,16 +61,13 @@ The default configuration for an application is two pods on each cluster, but te
 
 Idam is accessed via a bastion server of its own, also known as the idam jump box. Follow the below steps for access via the production bastion server.
 
-#### 1. Request time based access (Automatically approved)
+#### 1. Request time based access (Automatically approved)
 
 Navigate to https://myaccess.microsoft.com/
 
 * Select: Production Bastion Server Access followed by "+ Request Access"
-
 * Select: On-Call policy, no business justification is required.
-
 * Request: For specific period: Enter the period you are on-call for.
-
 * Submit (A green notification will confirm this was successful).
 
 #### 2. Download `devops-sshkey-privatekey` and set permissions
@@ -63,6 +76,7 @@ Navigate to https://myaccess.microsoft.com/
 az keyvault secret download -f ~/.ssh/cft-idam --vault-name idamvaultprod --name devops-ssh-privatekey
 chmod 600 ~/.ssh/cft-idam
 ```
+
 #### 3. Retrieve passphrase for IDAM SSH key and add RSA identity. 
 
 ```bash
@@ -83,6 +97,7 @@ ForwardAgent yes
 KeepAlive yes
 ServerAliveInterval 60
 ```
+
 #### 5. Connect to HMCTS [VPN](https://portal.platform.hmcts.net/)
 
 Connect with:

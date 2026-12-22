@@ -1,0 +1,95 @@
+---
+title: Bastions
+last_reviewed_on: 2026-12-22
+review_in: 6 months
+weight: 128
+---
+
+# <%= current_page.data.title %>
+
+This page describes how to connect to the HMCTS Platform Operations Azure bastion servers, which are the entry point for SSH access to VMs in the CNP/CFT estates.
+
+For the Crime (CPP) bastions, see [Azure Bastion Access for Crime Services](../Crime/Bastion/index.html).
+
+## Prerequisites
+
+- [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) installed, with the `ssh` extension (`az extension add --name ssh`).
+- Connected to the [HMCTS VPN](https://portal.platform.hmcts.net/).
+- The relevant bastion access package activated in [My Access](https://myaccess.microsoft.com/):
+
+  | Environment | Access package |
+  | --- | --- |
+  | Production | `Production Bastion Server Access` |
+  | Non-production | `Non-Production Bastion Server Access` |
+
+  Requests are auto-approved and time-limited. Request access again when it expires.
+  If you are on-call, select the **On-Call** policy for the period you are on-call. See [On Call](../oncall/index.html).
+
+After activating an access package, refresh your Azure CLI session (`az logout` then `az login`) so the new access is picked up.
+
+## Bastion servers
+
+| Bastion | Used for |
+| --- | --- |
+| `bastion-prod` | Production environments |
+| `bastion-nonprod` | Non-production environments |
+| `bastion-sbox` | Sandbox environment |
+| `bastion-secops-prod` | SecOps production (see [Splunk Server Access](../Security/server-access.html)) |
+| `bastion-secops-sbox` | SecOps sandbox (see [Splunk Server Access](../Security/server-access.html)) |
+
+## Connecting to a bastion
+
+### Current method: `az ssh vm`
+
+Connect through the bastion VM using the Azure CLI, preferring its private IP (requires the VPN).
+
+Non-production:
+
+```bash
+az ssh vm -n bastion-nonprod -g bastion-nonprod-rg \
+  --subscription DTS-MANAGEMENT-NONPROD-INTSVC --prefer-private-ip
+```
+
+Production:
+
+```bash
+az ssh vm -n bastion-prod -g bastion-prod-rg \
+  --subscription DTS-MANAGEMENT-PROD-INTSVC --prefer-private-ip
+```
+
+### Alternative: SSH config and `ssh`
+
+This is the older method, documented in the Confluence [Bastion](https://hmcts.atlassian.net/wiki/spaces/RD/pages/280037406/Bastion) page. That page is marked as work in progress and dates from 2020, so prefer the current method above.
+
+1. Sign in and generate an SSH config entry for the bastion domain:
+
+    ```bash
+    az login
+    az extension add --name ssh
+    az ssh config --ip \*.platform.hmcts.net --file ~/.ssh/config
+    ```
+
+2. Connect using the bastion server name:
+
+    ```bash
+    ssh <SERVER_NAME>.platform.hmcts.net
+    ```
+
+## Verification
+
+After connecting you should land on a shell on the bastion, authenticated with your Microsoft Entra ID account.
+From there, SSH on to the target VM as described in the runbook for that service.
+
+## Troubleshooting
+
+- **No access / authentication errors:** check the access package is active in My Access, then run `az logout` and `az login` again.
+- **Connection times out:** confirm you are connected to the HMCTS VPN.
+- **"Too many authentication failures" or "Permission denied (publickey)" (SSH config method):** delete the entry created by `az ssh config` from your SSH config, run the command again and retry.
+- **"REMOTE HOST IDENTIFICATION HAS CHANGED" (SSH config method):** the bastion has probably been redeployed or has a new IP. Remove the offending line from `~/.ssh/known_hosts` and retry.
+
+## Related runbooks
+
+- [On Call](../oncall/index.html) - access needed when on-call, including the IDAM jump box.
+- [Splunk Server Access](../Security/server-access.html) - SecOps bastions.
+- [Connecting to flexible server](../database/connecting-to-flexible-server.html) - database access.
+- [Azure Bastion Access for Crime Services](../Crime/Bastion/index.html) - Crime bastions.

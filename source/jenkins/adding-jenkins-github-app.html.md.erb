@@ -1,0 +1,244 @@
+---
+title: Adding a Jenkins GitHub App
+last_reviewed_on: 2026-12-14
+review_in: 12 months
+weight: 41
+---
+
+# <%= current_page.data.title %>
+
+Use this procedure when adding a new Jenkins GitHub App credential to CFT or SDS Jenkins.
+
+## Contents
+
+- [Prerequisites](#prerequisites)
+- [Sign in to the HMCTS account](#sign-in-to-the-hmcts-account)
+- [Create the GitHub App](#create-the-github-app)
+- [Generate and convert the private key](#generate-and-convert-the-private-key)
+- [Store credentials in Azure Key Vault](#store-credentials-in-azure-key-vault)
+- [Configure Jenkins](#configure-jenkins)
+- [Verify the credential](#verify-the-credential)
+- [Use the credential](#use-the-credential)
+
+## Prerequisites
+
+- Microsoft Authenticator app.
+- Access to the relevant CFT or SDS Azure Key Vault.
+- Access to Key Vault where PlatOps account sign-in details live.
+- Azure CLI with permission to read and write secrets in the relevant Key Vault.
+- Permission to create GitHub Apps and add GitHub App private keys under the HMCTS organisation.
+- Jenkins Credential/Create and Job/Configure permissions for the target Jenkins instance.
+- Access to `cnp-jenkins-library` and the CFT or SDS Flux configuration repository.
+- OpenSSL shell program for converting GitHub's PKCS#1 private key to PKCS#8.
+
+## Sign in to the HMCTS account
+
+Sign in to GitHub using the central [HMCTS Platform Operations account](../github/github-pats.html#which-account-are-pats-created-under).
+
+The sign-in details and MFA recovery information are stored in the `rpe-prod` Azure Key Vault.
+
+When signing in for MFA confirmation:
+
+> Note: Please refrain from using the Recovery Codes for this login because this may corrupt standard MFA login flow for everyone else while also using up the codes we need to recover this account.
+
+1. Retrieve the MFA details from the account's Key Vault secrets.
+2. Add the secret to Microsoft Authenticator or another compatible authenticator.
+3. Once done setting up the app, log out and remove the temporary authenticator entry from your Authenticator app.
+
+![github organisation page](./images/hmcts-github-org.png)
+After signing in, switch the GitHub context from `hmcts-platform-operations` to the HMCTS organisation.
+
+## Create the GitHub App
+
+In the HMCTS organisation:
+
+
+1. Open **Settings**.
+2. Open **Developer settings**.
+3. Select **Registered GitHub Apps**.
+![registered github apps settings](./images/registered-github-apps.png)
+4. On GitHub Apps page select **New GitHub App**.
+![new github app button](./images/new-github-app.png)
+5. Enter a clear app name and description.
+6. Set the homepage URL to `https://github.com/hmcts`.
+7. Set the webhook URL to `https://build.platform.hmcts.net/github-webhook/`.
+![my new jenkins app page](./images/my-new-jenkins-app.png)
+8. Select permissions using least privilege or ones matching previous app if known.
+![my new jenkins app permissions](./images/my-new-jenkins-app-permissions.png)
+9. Set **Where can this GitHub App be installed?** to **Only on this account**.
+![where can new jenkins app be installed](./images/where-new-jenkins-app-can-be-installed.png)
+10. Create the app.
+
+Use only the permissions required for the credential purpose. Here are some existing examples:
+
+| Credential purpose | Required access |
+| --- | --- |
+| Organisation scanning and pipelines | Contents, pull requests, commit statuses, checks, deployments, and actions with read/write access as needed |
+| Allowed-library branch check | Contents: Read-only |
+| Library tag verification | Contents: Read-only |
+| SSH/Terraform module fallback | Contents: Read-only |
+
+Optionally add an icon to make the app easier to recognise.
+
+## Generate and convert the private key
+
+1. Click on GitHub App **Credentials** tab then click on **Key Pairs**
+2. Click **New key**, GitHub will download a `.pem` file to your local disk.
+![new github app key page](./images/github-app-credentials-tab.png)
+
+
+GitHub keys are usually PKCS#1 PEM. Jenkins requires unencrypted PKCS#8 PEM.
+
+1. Convert the key:
+
+```bash
+openssl pkcs8 \
+  -topk8 \
+  -inform PEM \
+  -outform PEM \
+  -in downloaded-github-app-key.pem \
+  -out github-app-key.pkcs8.pem \
+  -nocrypt
+```
+
+2. Verify the converted file:
+
+```bash
+openssl pkey -in github-app-key.pkcs8.pem -check -noout
+head -n 1 github-app-key.pkcs8.pem
+tail -n 1 github-app-key.pkcs8.pem
+```
+
+The first line should be 
+
+```
+-----BEGIN PRIVATE KEY-----
+```
+and the final line should be
+
+```
+-----END PRIVATE KEY-----
+```
+
+You can use a helper Make target in [cnp-jenkins-library](https://github.com/hmcts/cnp-jenkins-library/blob/master/Makefile) to do this conversion:
+
+```bash
+cd cnp-jenkins-library
+make convert-github-app-key \
+  KEY_FILE=/full/path/to/downloaded-github-app-key.pem
+```
+
+It creates `/full/path/to/github-app-key.pkcs8.pem`.
+
+## Install the app
+
+Once you have the private key you can install the app within the HMCTS organisation.
+Click on **Install App** tab in Github App settings page then click **Install**.
+![install new github app](./images/github-app-install.png)
+
+
+## Store credentials in Azure Key Vault
+
+Use the Key Vault for the Jenkins instance that will use the app.
+
+| Jenkins instance | Key Vault | Infrastructure repository |
+| --- | --- | --- |
+| CFT Sandbox | `cftsbox-intsvc` | [cft-jenkins-infrastructure](https://github.com/hmcts/cft-jenkins-infrastructure) |
+| CFT PTL | `cftptl-intsvc` | [cft-jenkins-infrastructure](https://github.com/hmcts/cft-jenkins-infrastructure) |
+| SDS Sandbox | `ptlsbox` | [sds-jenkins-infrastructure](https://github.com/hmcts/sds-jenkins-infrastructure) |
+| SDS PTL | `ptl` | [sds-jenkins-infrastructure](https://github.com/hmcts/sds-jenkins-infrastructure) |
+
+Store the converted private key:
+
+```bash
+az keyvault secret set \
+  --vault-name <vault-name> \
+  --name <github-app-name-ghapp> \
+  --file ./github-app-key.pkcs8.pem
+```
+
+Copy the App ID from the GitHub App **General** page and store it:
+
+```bash
+az keyvault secret set \
+  --vault-name <vault-name> \
+  --name <github-app-name-appid> \
+  --value <app-id-number>
+```
+
+The private-key and App-ID secret names must match the Jenkins JCasC credential variables.
+
+## Configure Jenkins
+
+Add a JCasC GitHub App credential in the relevant CFT or SDS Jenkins base or environment-specific Flux configuration.
+[Here is an example PR for SDS Sandbox](https://github.com/hmcts/sds-flux-config/pull/9350/changes)
+
+Example:
+
+```yaml
+- gitHubApp:
+    appID: "${hmcts-jenkins-my-new-app-appid}"
+    description: "GitHub APP - My New Jenkins App"
+    id: "hmcts-jenkins-my-new-app"
+    owner: "HMCTS"
+    privateKey: "${hmcts-jenkins-my-new-app-ghapp}"
+```
+
+Jenkins credential ID is what is referenced in pipeline code to use that particular credential while GitHub App is part of the credential itself - first can be arbitrary, second has to match the app.
+
+## Verify the credential
+
+After Flux applies JCasC:
+
+1. Open Jenkins.
+2. Open **Manage Jenkins**.
+![manage jenkins page](./images/manage-jenkins-page.png)
+3. Open **Credentials**.
+4. Find the GitHub App credential by its Jenkins credential ID.
+5. Select **Update Credential**.
+![update credentials button in jenkins](./images/update-jenkins-github-app-credential.png)
+6. Select **Test Connection**.
+![test github app button in jenkins](./images/test-jenkins-github-app-connection.png)
+
+A successful test reports a message similar to:
+
+```text
+Success, Remaining rate limit: 14737
+```
+
+Exit without modifying or saving the credential.
+
+## Use the credential
+
+For HTTP requests through the shared library:
+
+```groovy
+def response = new RateLimitedGithub(steps).getWithDistributedCredentials(
+  'hmcts-jenkins-example',
+  [
+    url: 'https://api.github.com/repos/hmcts/example',
+    validResponseCodes: '200'
+  ]
+)
+```
+
+For shell or Git operations:
+
+```groovy
+def credentialsId =
+  new RateLimitedGithub(this).getDistributedCredentialId(
+    env.GIT_CREDENTIALS_ID
+  )
+
+withCredentials([
+  usernamePassword(
+    credentialsId: credentialsId,
+    usernameVariable: 'APP_ID',
+    passwordVariable: 'BEARER_TOKEN'
+  )
+]) {
+  sh '<some command to use the credential>'
+}
+```
+
+For credential pooling, add the Jenkins credential IDs to `POOLS` in `src/uk/gov/hmcts/contino/RateLimitedGithub.groovy`.
